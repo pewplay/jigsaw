@@ -1,0 +1,68 @@
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "title": "Jigsaw Puzzle",
+  "description": "Piece together hand-painted scenes in a classic jigsaw puzzle with 12 to 70 pieces, edge sorting and a picture guide. Free in your browser.",
+  "about": "Jigsaw Puzzle brings the calm of a puzzle on the kitchen table to your browser. Choose one of five painted scenes, an alpine lake, a lighthouse at dusk, autumn woods, tulip fields with a windmill or a harbour by night, and tip the pieces out of the box onto a wooden table.\n\nEvery piece has the classic jigsaw shape with rounded tabs and blanks, a slight bevel along its cut edge and a soft shadow on the table. Drag a piece over the board: when it is close to its true position it clicks into place with a satisfying snap. The paintings are made of thousands of small brush strokes, so every piece carries a little of the texture of an oil painting.\n\nStart with twelve pieces or challenge yourself with forty-eight or seventy. Turn on Edges only to find the border first, peek at a faint picture guide on the board when you are stuck, and try to beat your best time for each size.",
+  "howToPlay": "Drag the pieces from the side onto the board. A piece snaps into place when it is close to its correct position. Use Edges only to sort out the border pieces and Picture to show a faint guide on the board.",
+  "controls": [
+    {
+      "input": "Drag a piece",
+      "action": "Move it"
+    },
+    {
+      "input": "Release near its spot",
+      "action": "Snap it in place"
+    },
+    {
+      "input": "Picture button / P",
+      "action": "Show a faint guide"
+    },
+    {
+      "input": "Edges only button / E",
+      "action": "Show only border pieces"
+    },
+    {
+      "input": "Esc / P",
+      "action": "Pause"
+    }
+  ],
+  "tips": [
+    "Build the frame first with Edges only switched on.",
+    "Group pieces by colour: sky, water and land.",
+    "Corner pieces have two straight sides.",
+    "Look at the shape of the tabs to find matching neighbours."
+  ],
+  "faq": [
+    {
+      "question": "Is Jigsaw Puzzle free to play?",
+      "answer": "Yes. Jigsaw Puzzle is free and runs in your browser, with no download or account."
+    },
+    {
+      "question": "How many pieces can a puzzle have?",
+      "answer": "You can choose 12, 24, 48 or 70 pieces for every picture."
+    },
+    {
+      "question": "Can I see the finished picture?",
+      "answer": "Yes. Press the Picture button to show a faint version of the painting on the board while you play."
+    }
+  ],
+  "category": "Puzzle",
+  "tags": [
+    "jigsaw",
+    "puzzle",
+    "relaxing",
+    "pictures",
+    "pieces"
+  ],
+  "author": "PewPlay",
+  "playMode": "SinglePlayer",
+  "orientation": "any",
+  "cover": "cover.jpg",
+  "screenshots": [
+    "screenshots/1.jpg",
+    "screenshots/2.jpg",
+    "screenshots/3.jpg"
+  ],
+  "added": "2026-12-01",
+  "draft": false
+}
