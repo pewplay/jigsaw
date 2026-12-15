@@ -1,36 +1,126 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2b2620">
   <title>Jigsaw Puzzle</title>
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <style>:root { --bg: #2b2620; --accent: #e2a33c; }</style>
 </head>
 <body>
-  <main id="game-container">
-    <canvas id="game" aria-label="Jigsaw Puzzle game area"></canvas>
+  <!-- Original PewPlay mark: four painted pieces, one still loose. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-jigsaw" viewBox="0 0 100 100">
+        <rect width="100" height="100" rx="20" fill="#2b2620"/>
+        <path d="M14 14h30v10a7 7 0 1 1 0 14v8H14z" fill="#7fb2dd"/>
+        <path d="M46 14h40v32H62v-8a7 7 0 1 0 0-14z" fill="#e8a24a"/>
+        <path d="M14 48h30v8a7 7 0 1 0 14 0v-8h-14V86H14z" fill="#3e7a4a"/>
+        <path d="M62 48h24v38H58V70a7 7 0 1 1 0-14v-8z" fill="#c84a3a" transform="rotate(6 74 67)"/>
+        <circle cx="74" cy="30" r="7" fill="#ffe8a0"/>
+        <path d="M14 42l16-14 14 14z" fill="#eef4f8" opacity=".85"/>
+      </symbol>
+    </defs>
+  </svg>
 
-    <div class="topbar">
-      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
-      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+  <main id="app">
+    <canvas id="game" role="img" aria-label="Jigsaw Puzzle table: a board and loose pieces in the tray. Drag a piece onto the board; it snaps in when it is close to its true place."></canvas>
+    <p id="sr-status" class="sr-only" aria-live="polite"></p>
+
+    <div id="hud" class="hidden">
+      <span id="hud-pieces" class="chip">0/24</span>
+      <span id="hud-scene" class="chip">Alpine Lake · 0:00</span>
     </div>
 
-    <!-- Menu / pausa / fine partita -->
-    <div id="overlay" class="overlay">
-      <div class="overlay-content">
-        <h1 id="overlay-title"></h1>
-        <p id="overlay-text"></p>
-        <div id="overlay-choices"></div>
-        <div id="overlay-buttons"></div>
+    <div id="corner" class="hidden">
+      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <p id="msg" class="hidden" role="status"></p>
+
+    <nav id="bar" class="hidden" aria-label="Game actions">
+      <button id="btn-picture" class="bar-btn" type="button" aria-pressed="false">Picture</button>
+      <button id="btn-edges" class="bar-btn" type="button" aria-pressed="false">Edges only</button>
+      <button id="btn-hint" class="bar-btn" type="button">Hint</button>
+      <button id="btn-tidy" class="bar-btn" type="button">Tidy tray</button>
+    </nav>
+
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-jigsaw"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">Jigsaw Puzzle</h1>
+            <p class="pp-start-lead">Five painted scenes cut into classic pieces. Drag each piece home: it clicks in when it is right.</p>
+          </div>
+        </header>
+
+        <button id="btn-continue" class="pp-btn primary hidden" type="button">Continue puzzle</button>
+
+        <div class="scene-row">
+          <span id="scene-label" class="scene-label">Picture</span>
+          <div class="pp-seg scene-seg" role="group" aria-labelledby="scene-label">
+            <button id="btn-scene-0" type="button" aria-pressed="true">Lake</button>
+            <button id="btn-scene-1" type="button" aria-pressed="false">Lighthouse</button>
+            <button id="btn-scene-2" type="button" aria-pressed="false">Woods</button>
+            <button id="btn-scene-3" type="button" aria-pressed="false">Tulips</button>
+            <button id="btn-scene-4" type="button" aria-pressed="false">Harbour</button>
+          </div>
+        </div>
+
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#7fb2dd"/><path d="M0 52l38-30 26 22 30-26 66 34v38H0z" fill="#5a7a9a"/><path d="M28 26l10-8 10 8-6 3-4-3-4 3z" fill="#fff"/><rect y="58" width="160" height="32" fill="#3a6a9a"/></svg>
+            <h2 class="pp-mode-title">Cosy</h2>
+            <p class="pp-mode-text">A short, calm puzzle with big pieces.</p>
+            <div class="pp-seg" role="group" aria-label="Cosy size">
+              <button id="btn-size-0" type="button" aria-pressed="false">12 pieces</button>
+              <button id="btn-size-1" type="button" aria-pressed="true">24 pieces</button>
+            </div>
+            <button id="btn-play-cosy" class="pp-btn primary" type="button">Tip out the pieces</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#2a2a5a"/><rect y="40" width="160" height="50" fill="#c8608a"/><circle cx="112" cy="42" r="13" fill="#ffe8a0"/><path d="M34 78l5-44h10l5 44z" fill="#f0ece0"/><path d="M37 58h14M39 44h10" stroke="#c83a2a" stroke-width="5"/><rect y="70" width="160" height="20" fill="#2a2a4a"/></svg>
+            <h2 class="pp-mode-title">Classic</h2>
+            <p class="pp-mode-text">The full table: build the frame, then fill it in.</p>
+            <button id="btn-play-48" class="pp-btn primary" type="button">Play 48 pieces</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#0a0e2a"/><circle cx="128" cy="18" r="9" fill="#f8f0d0"/><g fill="#22223a"><rect x="8" y="34" width="22" height="34"/><rect x="38" y="24" width="26" height="44"/><rect x="72" y="38" width="20" height="30"/><rect x="100" y="28" width="24" height="40"/></g><g fill="#ffd870"><rect x="14" y="42" width="5" height="6"/><rect x="46" y="34" width="5" height="6"/><rect x="80" y="46" width="5" height="6"/><rect x="108" y="38" width="5" height="6"/></g><rect y="68" width="160" height="22" fill="#1a2244"/></svg>
+            <h2 class="pp-mode-title">Challenge</h2>
+            <p class="pp-mode-text">Seventy small pieces for a long, quiet sit.</p>
+            <button id="btn-play-70" class="pp-btn primary" type="button">Play 70 pieces</button>
+          </article>
+        </div>
+
+        <p id="record" class="pp-start-foot"></p>
+      </div>
+    </section>
+
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-jigsaw"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h1 id="ov-name" class="pp-title">Jigsaw Puzzle</h1>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div id="actions" class="pp-actions">
+          <button id="ov-primary" class="pp-btn primary" type="button">Resume</button>
+          <button id="ov-secondary" class="pp-btn" type="button">Restart puzzle</button>
+          <button id="ov-menu" class="pp-btn" type="button">Main menu</button>
+        </div>
       </div>
     </div>
   </main>
 
-  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
-  <script>window.PP_INFO = {"howToPlay": "Drag the pieces from the side onto the board. A piece snaps into place when it is close to its correct position. Use Edges only to sort out the border pieces and Picture to show a faint guide on the board.", "controls": [{"input": "Drag a piece", "action": "Move it"}, {"input": "Release near its spot", "action": "Snap it in place"}, {"input": "Picture button / P", "action": "Show a faint guide"}, {"input": "Edges only button / E", "action": "Show only border pieces"}, {"input": "Esc / P", "action": "Pause"}], "tips": ["Build the frame first with Edges only switched on.", "Group pieces by colour: sky, water and land.", "Corner pieces have two straight sides.", "Look at the shape of the tabs to find matching neighbours."]};</script>
-  <script src="kit.js"></script>
-  <script src="art.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

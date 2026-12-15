@@ -1,9 +1,9 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Jigsaw Puzzle",
-  "description": "Piece together hand-painted scenes in a classic jigsaw puzzle with 12 to 70 pieces, edge sorting and a picture guide. Free in your browser.",
-  "about": "Jigsaw Puzzle brings the calm of a puzzle on the kitchen table to your browser. Choose one of five painted scenes, an alpine lake, a lighthouse at dusk, autumn woods, tulip fields with a windmill or a harbour by night, and tip the pieces out of the box onto a wooden table.\n\nEvery piece has the classic jigsaw shape with rounded tabs and blanks, a slight bevel along its cut edge and a soft shadow on the table. Drag a piece over the board: when it is close to its true position it clicks into place with a satisfying snap. The paintings are made of thousands of small brush strokes, so every piece carries a little of the texture of an oil painting.\n\nStart with twelve pieces or challenge yourself with forty-eight or seventy. Turn on Edges only to find the border first, peek at a faint picture guide on the board when you are stuck, and try to beat your best time for each size.",
-  "howToPlay": "Drag the pieces from the side onto the board. A piece snaps into place when it is close to its correct position. Use Edges only to sort out the border pieces and Picture to show a faint guide on the board.",
+  "description": "Piece together hand-painted scenes in a classic jigsaw puzzle with 12 to 70 pieces, edge sorting, a picture guide and a hint. Free in your browser.",
+  "about": "Jigsaw Puzzle brings the calm of a puzzle on the kitchen table to your browser. Choose one of five painted scenes, an alpine lake, a lighthouse at dusk, autumn woods, tulip fields with a windmill or a harbour by night, and tip the pieces out of the box onto the table.\n\nEvery piece has the classic jigsaw shape with rounded tabs and blanks, a slight bevel along its cut edge and a soft shadow. Drag a piece over the board: when it is close to its true position it clicks into place with a satisfying snap. The paintings are made of thousands of small brush strokes, so every piece carries a little of the texture of an oil painting.\n\nStart cosy with twelve or twenty-four pieces, play the classic forty-eight, or settle in with seventy. Turn on Edges only to find the border first, peek at a faint picture guide when you are stuck, ask for a hint that rings one piece and its place, and tidy the tray when the loose pieces pile up. Your puzzle saves itself as you go, so you can leave it on the table and continue later, and your best time is kept for every size.",
+  "howToPlay": "Drag the pieces from the tray onto the board. A piece snaps into place when it is close to its correct position. Use Edges only to sort out the border pieces, Picture to show a faint guide, Hint to ring a piece and its place, and Tidy tray to spread the loose pieces out again.",
   "controls": [
     {
       "input": "Drag a piece",
@@ -22,7 +22,19 @@
       "action": "Show only border pieces"
     },
     {
-      "input": "Esc / P",
+      "input": "Hint button / H",
+      "action": "Ring a piece and its place"
+    },
+    {
+      "input": "Tidy tray button / T",
+      "action": "Spread the loose pieces out"
+    },
+    {
+      "input": "N, then arrow keys, Enter",
+      "action": "Choose, move and drop a piece by keyboard"
+    },
+    {
+      "input": "Esc",
       "action": "Pause"
     }
   ],
@@ -30,7 +42,8 @@
     "Build the frame first with Edges only switched on.",
     "Group pieces by colour: sky, water and land.",
     "Corner pieces have two straight sides.",
-    "Look at the shape of the tabs to find matching neighbours."
+    "Look at the shape of the tabs to find matching neighbours.",
+    "Stuck? The hint prefers a piece next to ones already placed."
   ],
   "faq": [
     {
@@ -44,6 +57,10 @@
     {
       "question": "Can I see the finished picture?",
       "answer": "Yes. Press the Picture button to show a faint version of the painting on the board while you play."
+    },
+    {
+      "question": "Can I leave a puzzle and come back later?",
+      "answer": "Yes. The puzzle saves itself as you play, and the start screen offers Continue with the pieces exactly where you left them."
     }
   ],
   "category": "Puzzle",
@@ -57,11 +74,11 @@
   "author": "PewPlay",
   "playMode": "SinglePlayer",
   "orientation": "any",
-  "cover": "cover.jpg",
+  "cover": "cover.png",
   "screenshots": [
-    "screenshots/1.jpg",
-    "screenshots/2.jpg",
-    "screenshots/3.jpg"
+    "screenshots/1.png",
+    "screenshots/2.png",
+    "screenshots/3.png"
   ],
   "added": "2026-12-01",
   "draft": false
