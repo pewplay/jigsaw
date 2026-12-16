@@ -6,7 +6,7 @@ Piece together hand-painted scenes in a classic jigsaw puzzle with 12 to 70 piec
 
 ## How to play
 
-Drag the pieces from the tray onto the board. A piece snaps into place when it is close to its correct position. Use Edges only to sort out the border pieces, Picture to show a faint guide, Hint to ring a piece and its place, and Tidy tray to spread the loose pieces out again.
+Drag the pieces from the green felt tray onto the board on the wooden table. A piece snaps into place when it is close to its correct position. Use Edges only to sort out the border pieces, Picture to show a faint guide, Hint to ring a piece and its place, and Tidy tray to spread the loose pieces out again. The red button top-right is fullscreen.
 
 | Input | Action |
 |---|---|
@@ -17,7 +17,8 @@ Drag the pieces from the tray onto the board. A piece snaps into place when it i
 | Hint button / H | Ring a piece and its place |
 | Tidy tray button / T | Spread the loose pieces out |
 | N, then arrow keys, Enter | Choose, move and drop a piece by keyboard |
-| Esc | Pause |
+| Esc | Pause (in fullscreen, Esc leaves fullscreen first) |
+| Red button top-right | Fullscreen |
 
 ## Run it locally
 
