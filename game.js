@@ -16,8 +16,8 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var canvas = $('game'), ctx = canvas.getContext('2d');
-  var startEl = $('start'), overlayEl = $('overlay'), hudEl = $('hud'),
-      cornerEl = $('corner'), barEl = $('bar'), msgEl = $('msg'), srEl = $('sr-status');
+  var startEl = $('start'), overlayEl = $('overlay'), hudEl = $('hud-mode'),
+      scoreEl = $('scoreboard'), barEl = $('bar'), msgEl = $('msg'), srEl = $('sr-status');
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var SIZES = [
@@ -126,12 +126,12 @@
   function palette() {
     var light = document.documentElement.getAttribute('data-theme') === 'light';
     return light
-      ? { table: '#e8dcc4', tableEdge: '#d9c8a4', board: '#fffaf0', boardLine: 'rgba(122,90,40,.28)',
-          tray: 'rgba(255,250,240,.55)', trayLine: 'rgba(122,90,40,.55)', trayText: '#7a5a28',
-          gold: '#b97e10' }
-      : { table: '#2b2620', tableEdge: '#211c16', board: '#d8cbb0', boardLine: 'rgba(90,70,40,.3)',
-          tray: 'rgba(255,240,210,.06)', trayLine: 'rgba(255,232,192,.4)', trayText: 'rgba(255,232,192,.75)',
-          gold: '#e2a33c' };
+      ? { table: '#b9834e', tableAlt: '#a97643', seam: 'rgba(90,55,20,.45)', grain: 'rgba(120,72,28,.20)',
+          board: '#fff6e2', boardLine: 'rgba(122,90,40,.30)', frame: '#7a4e26',
+          tray: '#3e6b4f', trayLine: '#5d3a1a', trayText: '#f3e5c3', gold: '#b97e10' }
+      : { table: '#6e4525', tableAlt: '#633d20', seam: 'rgba(40,22,8,.55)', grain: 'rgba(255,214,160,.10)',
+          board: '#f3e5c3', boardLine: 'rgba(90,70,40,.32)', frame: '#4a2d14',
+          tray: '#2f5540', trayLine: '#3a2410', trayText: '#f3e5c3', gold: '#e2a33c' };
   }
 
   // ── PITTURA ─────────────────────────────────────
@@ -260,7 +260,7 @@
   function enterGame() {
     state = 'playing';
     startEl.classList.add('hidden'); overlayEl.classList.add('hidden');
-    hudEl.classList.remove('hidden'); cornerEl.classList.remove('hidden'); barEl.classList.remove('hidden');
+    hudEl.classList.remove('hidden'); scoreEl.classList.remove('hidden'); barEl.classList.remove('hidden');
     layout(); updateHud(); paintToggles();
   }
 
@@ -269,20 +269,23 @@
     if (!G) return;
     var land = W > H, ar = 4 / 3, bw, bh, bx, by, tray;
     if (land) {
-      bw = Math.min(W * 0.58, (H - 150) * ar);
+      var top = H < 520 ? 84 : 104, bottom = H < 520 ? 70 : 84;
+      bw = Math.min(W * 0.60, (H - top - bottom) * ar);
       bh = bw / ar;
-      bx = 24 + Math.max(0, (W * 0.62 - bw) / 2 - 12);
-      by = 64 + Math.max(0, (H - 140 - bh) / 2);
-      tray = { x: bx + bw + 28, y: 64, w: W - (bx + bw + 28) - 24, h: H - 140 };
+      bx = 26 + Math.max(0, (W * 0.64 - bw) / 2 - 13);
+      by = top + Math.max(0, (H - top - bottom - bh) / 2);
+      tray = { x: bx + bw + 30, y: top, w: W - (bx + bw + 30) - 26, h: H - top - bottom };
     } else {
-      bw = Math.min(W - 48, (H * 0.44) * ar);
+      var topP = 162, bottomP = 84;
+      bw = Math.min(W - 36, (H - topP - bottomP) * 0.52 * ar);
       bh = bw / ar;
       bx = (W - bw) / 2;
-      by = 108;
-      tray = { x: 16, y: by + bh + 24, w: W - 32, h: H - (by + bh + 24) - 84 };
+      by = topP;
+      tray = { x: 18, y: by + bh + 22, w: W - 36, h: H - (by + bh + 22) - bottomP };
     }
     var pw = bw / G.cols, ph = bh / G.rows, tab = Math.min(pw, ph) * 0.22;
-    geo = { land: land, bw: bw, bh: bh, bx: bx, by: by, pw: pw, ph: ph, tab: tab, tray: tray };
+    geo = { land: land, bw: bw, bh: bh, bx: bx, by: by, pw: pw, ph: ph, tab: tab, tray: tray,
+            looseScale: geo.looseScale };
     for (var i = 0; i < G.pieces.length; i++) {
       var p = G.pieces[i];
       if (p.placed) { p.x = bx + p.c * pw; p.y = by + p.r * ph; }
@@ -299,24 +302,27 @@
   function scatter() {
     // tessere libere nel vassoio: griglia che le fa stare tutte, con
     // scala ridotta se serve (a grandezza piena sul tavolo e in mano)
-    var T = geo.tray, sw = geo.pw + geo.tab * 1.15, sh = geo.ph + geo.tab * 1.15;
+    var T = geo.tray, sw = geo.pw + geo.tab * 2.3, sh = geo.ph + geo.tab * 2.3;
     var free = G.pieces.filter(function (p) { return !p.placed; });
     if (!free.length) { G.scattered = true; return; }
     var best = { s: 0, cols: 1, rows: free.length };
     for (var cols = 1; cols <= free.length; cols++) {
       var rows = Math.ceil(free.length / cols);
-      var sc = Math.min(1, (T.w - 16) / (cols * sw), (T.h - 20) / (rows * sh));
+      var sc = Math.min(1, (T.w - 14) / (cols * sw), (T.h - 52) / (rows * sh));
       if (sc > best.s) best = { s: sc, cols: cols, rows: rows };
     }
     geo.looseScale = Math.max(0.4, best.s);
-    var cellW = (T.w - 16) / best.cols, cellH = (T.h - 20) / best.rows;
+    var cellW = (T.w - 14) / best.cols, cellH = (T.h - 52) / best.rows;
     var order = shuffle(free.slice());
     order.forEach(function (p, k) {
       var c = k % best.cols, r = Math.floor(k / best.cols);
-      var cx = T.x + 8 + cellW * (c + 0.5) + (Math.random() - 0.5) * geo.tab * 0.5;
-      var cy = T.y + 10 + cellH * (r + 0.5) + (Math.random() - 0.5) * geo.tab * 0.5;
-      p.x = clamp(cx - geo.pw / 2, T.x - geo.pw * 0.2, T.x + T.w - geo.pw * 0.8);
-      p.y = clamp(cy - geo.ph / 2, T.y, T.y + T.h - geo.ph * 0.8);
+      var cx = T.x + 7 + cellW * (c + 0.5) + (Math.random() - 0.5) * geo.tab * 0.35;
+      var cy = T.y + 38 + cellH * (r + 0.5) + (Math.random() - 0.5) * geo.tab * 0.35;
+      var hs = geo.looseScale || 1;
+      cx = clamp(cx, T.x + (geo.pw / 2 + geo.tab) * hs + 2, T.x + T.w - (geo.pw / 2 + geo.tab) * hs - 2);
+      cy = clamp(cy, T.y + 30 + (geo.ph / 2 + geo.tab) * hs, T.y + T.h - (geo.ph / 2 + geo.tab) * hs - 2);
+      p.x = cx - geo.pw / 2;
+      p.y = cy - geo.ph / 2;
       remember(p);
     });
     // anche l'ordine di disegno si mescola: Tidy porta sopra altre tessere
@@ -368,21 +374,18 @@
     var m = geo.tab * 1.2, spr = pieceSprite(p);
     var scale = (!p.placed && !lifted && geo.looseScale) ? geo.looseScale : 1;
     ctx.save();
-    if (scale !== 1) {
-      ctx.translate(p.x + geo.pw / 2, p.y + geo.ph / 2);
-      ctx.scale(scale, scale);
-      ctx.translate(-geo.pw / 2, -geo.ph / 2);
-    }
+    ctx.translate(p.x + geo.pw / 2, p.y + geo.ph / 2);
+    if (scale !== 1) ctx.scale(scale, scale);
     if (!p.placed) {
       ctx.shadowColor = 'rgba(0,0,0,.45)';
       ctx.shadowBlur = lifted ? 18 : 5;
       ctx.shadowOffsetY = lifted ? 10 : 2;
     }
-    ctx.drawImage(spr, p.x - m, p.y - m, geo.pw + m * 2, geo.ph + m * 2);
+    ctx.drawImage(spr, -geo.pw / 2 - m, -geo.ph / 2 - m, geo.pw + m * 2, geo.ph + m * 2);
     ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
     if (selected === p && !p.placed) {
       ctx.strokeStyle = palette().gold; ctx.lineWidth = 3 / scale; ctx.setLineDash([7, 5]);
-      piecePath(ctx, p, p.x, p.y); ctx.stroke();
+      piecePath(ctx, p, -geo.pw / 2, -geo.ph / 2); ctx.stroke();
     }
     ctx.restore();
   }
@@ -398,20 +401,39 @@
   function draw() {
     var pal = palette();
     ctx.fillStyle = pal.table; ctx.fillRect(0, 0, W, H);
+    // wooden table: planks, seams and grain
+    var plankH = Math.max(64, H / 7);
+    for (var py = 0, pi = 0; py < H; py += plankH, pi++) {
+      if (pi % 2) { ctx.fillStyle = pal.tableAlt; ctx.fillRect(0, py, W, plankH); }
+      ctx.fillStyle = pal.seam; ctx.fillRect(0, py, W, 2);
+      ctx.strokeStyle = pal.grain; ctx.lineWidth = 1.4;
+      for (var gi = 0; gi < 3; gi++) {
+        var gy = py + plankH * (0.28 + gi * 0.24);
+        ctx.beginPath();
+        for (var gx = 0; gx <= W; gx += 32) ctx.lineTo(gx, gy + Math.sin(gx * 0.012 + pi * 2.1 + gi) * 2.4);
+        ctx.stroke();
+      }
+    }
     if (!G) return;
     layout();
     var bx = geo.bx, by = geo.by, bw = geo.bw, bh = geo.bh, T = geo.tray;
     // vassoio delle tessere libere
     ctx.save();
-    ctx.fillStyle = pal.tray; ctx.strokeStyle = pal.trayLine; ctx.lineWidth = 1.5;
-    ctx.setLineDash([8, 6]);
-    roundRect(T.x, T.y, T.w, T.h, 16); ctx.fill(); ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
+    ctx.fillStyle = pal.trayLine;
+    roundRect(T.x - 7, T.y - 7, T.w + 14, T.h + 14, 10); ctx.fill();
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.fillStyle = pal.tray;
+    roundRect(T.x, T.y, T.w, T.h, 7); ctx.fill();
+    ctx.fillStyle = pal.trayText;
+    ctx.font = '800 12px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('PIECE TRAY', T.x + T.w / 2, T.y + 20);
     ctx.restore();
     // piano del puzzle
     ctx.save();
     ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4;
-    ctx.fillStyle = pal.board; ctx.fillRect(bx - 8, by - 8, bw + 16, bh + 16);
+    ctx.fillStyle = pal.frame; ctx.fillRect(bx - 12, by - 12, bw + 24, bh + 24);
+    ctx.fillStyle = pal.board; ctx.fillRect(bx - 4, by - 4, bw + 8, bh + 8);
     ctx.restore();
     if (G.ghost) {
       ctx.globalAlpha = 0.3;
@@ -650,6 +672,7 @@
   document.addEventListener('keydown', function (e) {
     var tag = e.target && e.target.tagName;
     if (e.code === 'Escape') {
+      if (fsElement()) return; // Esc leaves fullscreen, no pause
       if (state === 'playing') { pause(); e.preventDefault(); }
       else if (state === 'paused') { resume(); e.preventDefault(); }
       return;
@@ -685,7 +708,10 @@
   function updateHud() {
     if (!G) return;
     $('hud-pieces').textContent = G.placed + '/' + G.pieces.length;
-    $('hud-scene').textContent = SCENES[scene] + ' · ' + fmt(G.time);
+    $('hud-time').textContent = fmt(G.time);
+    $('hud-mode-name').textContent = SCENES[scene];
+    $('hud-mode-sub').textContent = G.pieces.length + ' pieces · drag a piece home';
+    $('hud-progress').style.width = (G.pieces.length ? G.placed / G.pieces.length * 100 : 0) + '%';
     lastHudSecond = Math.floor(G.time);
   }
   function showMsg(text) {
@@ -726,7 +752,7 @@
     if (state === 'playing' || state === 'paused') save();
     state = 'menu';
     overlayEl.classList.add('hidden');
-    hudEl.classList.add('hidden'); cornerEl.classList.add('hidden'); barEl.classList.add('hidden');
+    hudEl.classList.add('hidden'); scoreEl.classList.add('hidden'); barEl.classList.add('hidden');
     msgEl.classList.add('hidden');
     refreshStart();
     startEl.classList.remove('hidden');
@@ -749,6 +775,34 @@
   $('btn-edges').addEventListener('click', function (e) { toggleEdges(); e.currentTarget.blur(); });
   $('btn-hint').addEventListener('click', function (e) { showHint(); e.currentTarget.blur(); });
   $('btn-tidy').addEventListener('click', function (e) { tidy(); e.currentTarget.blur(); });
+
+
+  // ── fullscreen: red button inside the game, also in the menu ──
+  // iPhone Safari has no element fullscreen: the button stays hidden.
+  // If the request is refused (iframe without allowfullscreen) it hides.
+  var btnFs = $('btn-fullscreen');
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('click', function (e) {
+    e.currentTarget.blur();
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
 
   // ── schermata iniziale ──────────────────────────
   function refreshStart() {

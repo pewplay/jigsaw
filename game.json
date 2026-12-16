@@ -3,7 +3,7 @@
   "title": "Jigsaw Puzzle",
   "description": "Piece together hand-painted scenes in a classic jigsaw puzzle with 12 to 70 pieces, edge sorting, a picture guide and a hint. Free in your browser.",
   "about": "Jigsaw Puzzle brings the calm of a puzzle on the kitchen table to your browser. Choose one of five painted scenes, an alpine lake, a lighthouse at dusk, autumn woods, tulip fields with a windmill or a harbour by night, and tip the pieces out of the box onto the table.\n\nEvery piece has the classic jigsaw shape with rounded tabs and blanks, a slight bevel along its cut edge and a soft shadow. Drag a piece over the board: when it is close to its true position it clicks into place with a satisfying snap. The paintings are made of thousands of small brush strokes, so every piece carries a little of the texture of an oil painting.\n\nStart cosy with twelve or twenty-four pieces, play the classic forty-eight, or settle in with seventy. Turn on Edges only to find the border first, peek at a faint picture guide when you are stuck, ask for a hint that rings one piece and its place, and tidy the tray when the loose pieces pile up. Your puzzle saves itself as you go, so you can leave it on the table and continue later, and your best time is kept for every size.",
-  "howToPlay": "Drag the pieces from the tray onto the board. A piece snaps into place when it is close to its correct position. Use Edges only to sort out the border pieces, Picture to show a faint guide, Hint to ring a piece and its place, and Tidy tray to spread the loose pieces out again.",
+  "howToPlay": "Drag the pieces from the green felt tray onto the board on the wooden table. A piece snaps into place when it is close to its correct position. Use Edges only to sort out the border pieces, Picture to show a faint guide, Hint to ring a piece and its place, and Tidy tray to spread the loose pieces out again. The red button top-right is fullscreen.",
   "controls": [
     {
       "input": "Drag a piece",
@@ -35,7 +35,11 @@
     },
     {
       "input": "Esc",
-      "action": "Pause"
+      "action": "Pause (in fullscreen, Esc leaves fullscreen first)"
+    },
+    {
+      "input": "Red button top-right",
+      "action": "Fullscreen"
     }
   ],
   "tips": [
